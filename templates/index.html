@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Test Case Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <section class="intro">
+            <p class="eyebrow">QA productivity tool</p>
+            <h1>AI Test Case Generator</h1>
+            <p class="subtitle">Enter a software requirement and generate practical positive, negative, edge, and security test cases.</p>
+        </section>
+
+        <section class="generator-panel">
+            <form action="/generate" method="post" class="requirement-form">
+                <label for="requirement">Software requirement</label>
+                <textarea
+                    id="requirement"
+                    name="requirement"
+                    rows="5"
+                    placeholder="Example: User should be able to reset their password using a registered email address."
+                >{{ requirement }}</textarea>
+                {% if error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+                <button type="submit">Generate test cases</button>
+            </form>
+        </section>
+
+        {% if test_cases %}
+            <section class="results-header">
+                <div>
+                    <p class="eyebrow">Generated output</p>
+                    <h2>Test cases</h2>
+                </div>
+                <form action="/download-csv" method="post">
+                    <input type="hidden" name="requirement" value="{{ requirement }}">
+                    <button type="submit" class="secondary-button">Download CSV</button>
+                </form>
+            </section>
+
+            <section class="results-grid">
+                {% for test_case in test_cases %}
+                    <article class="test-card">
+                        <div class="test-meta">
+                            <span class="category">{{ test_case.category }}</span>
+                            <span class="priority priority-{{ test_case.priority | lower }}">{{ test_case.priority }}</span>
+                            <span class="risk-score">Risk {{ test_case.risk_score }}/10</span>
+                        </div>
+                        <h3>{{ test_case.title }}</h3>
+                        <div class="test-detail">
+                            <strong>Example input data</strong>
+                            <dl class="example-data">
+                                {% for field, value in test_case.example_data.items() %}
+                                    <div>
+                                        <dt>{{ field | replace("_", " ") | title }}</dt>
+                                        <dd>{{ value if value else "Blank" }}</dd>
+                                    </div>
+                                {% endfor %}
+                            </dl>
+                        </div>
+                        <div class="test-detail">
+                            <strong>Steps</strong>
+                            <p>{{ test_case.steps }}</p>
+                        </div>
+                        <div class="test-detail">
+                            <strong>Expected result</strong>
+                            <p>{{ test_case.expected_result }}</p>
+                        </div>
+                        <div class="test-detail impact">
+                            <strong>Failure impact</strong>
+                            <p>{{ test_case.failure_impact }}</p>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
